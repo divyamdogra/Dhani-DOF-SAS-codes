@@ -1,0 +1,164 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* setup for the bundle: stand-in files and tables for the paths the script reads */
+4          libname SAM1 ".";
+NOTE: Library SAM1 assigned path=..
+5          %let cur_date = %substr(%sysfunc(putn(%sysfunc(intnx(day, %sysfunc(today()), -1)), date9.)),1,5);
+6
+7          data _null_;
+8          file "./dhaniwallet_&cur_date..csv";
+9          put "mobile_number,wallet_balance";
+10         put "9000000001,120";
+11         put "9000000002,45";
+12         put "9000000003,300";
+13         put "9000000002,45";
+14         run;
+NOTE: DATA _null_
+
+NOTE: Writing to file './dhaniwallet_31DEC.csv' (/tmp/work/r_c3386db05129431ab00d174609b3d422/dhaniwallet_31DEC.csv)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+15
+16         data _null_;
+17         file "./kycdata_&cur_date..csv";
+18         put "mobile_number,kyc_status";
+19         put "9000000001,FULL";
+20         put "9000000004,MIN";
+21         put "9000000005,FULL";
+22         run;
+NOTE: DATA _null_
+
+NOTE: Writing to file './kycdata_31DEC.csv' (/tmp/work/r_c3386db05129431ab00d174609b3d422/kycdata_31DEC.csv)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23
+24         data sam1.fullkyc;
+25         input mobile_number kyc_status $;
+26         datalines;
+29         ;
+30         run;
+NOTE: DATA SAM1.FULLKYC
+
+NOTE: Processing inline DATALINES (2 lines)
+
+NOTE: The data set SAM1.FULLKYC has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         data sam1.dhani_wallet;
+33         input mobile_number wallet_balance;
+34         datalines;
+37         ;
+38         run;
+NOTE: DATA SAM1.DHANI_WALLET
+
+NOTE: Processing inline DATALINES (2 lines)
+
+NOTE: The data set SAM1.DHANI_WALLET has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+39
+40         Libname SAM1 ".";
+NOTE: Library SAM1 assigned path=..
+41
+42         %let cur_date = %substr(%sysfunc(putn(%sysfunc(intnx(day, %sysfunc(today()), -1)), date9.)),1,5);
+43
+44         %Macro Samref (Data=,File=);
+45         Proc import datafile=&File.
+46         Out=&Data.
+47         DBMS = CSV
+48         Replace;
+49         Guessingrows=Max;
+50         Run;
+51         %Mend;
+52
+53         %Samref(Data=sam1.dhaniwallet_yt,File="./dhaniwallet_&cur_date..csv");
+NOTE: PROC IMPORT datafile=./dhaniwallet_31DEC.csv out=SAM1.DHANIWALLET_YT
+
+4 rows created in SAM1.DHANIWALLET_YT from ./dhaniwallet_31DEC.csv.
+NOTE: SAM1.DHANIWALLET_YT data set was successfully created.
+54         %Samref(Data=sam1.kycdata_yt,File="./kycdata_&cur_date..csv");
+NOTE: PROC IMPORT datafile=./kycdata_31DEC.csv out=SAM1.KYCDATA_YT
+
+3 rows created in SAM1.KYCDATA_YT from ./kycdata_31DEC.csv.
+NOTE: SAM1.KYCDATA_YT data set was successfully created.
+55
+56
+57         data fullkyc;
+58         set sam1.kycdata_yt SAM1.fullkyc;
+59         run;
+NOTE: DATA WORK.FULLKYC
+
+WARNING: Multiple lengths were specified for the variable kyc_status by input data set(s). This can cause truncation of data.
+
+NOTE: There were 3 observations read from the data set SAM1.KYCDATA_YT.
+NOTE: There were 2 observations read from the data set SAM1.FULLKYC.
+NOTE: The data set WORK.FULLKYC has 5 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+60
+61         proc sort data=fullkyc nodupkey;
+62         by mobile_number;
+63         run;
+NOTE: PROC SORT data=WORK.FULLKYC
+
+NOTE: There were 5 observations read from the data set WORK.FULLKYC.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.FULLKYC has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+64
+65         data sam1.fullkyc;
+66         set fullkyc;
+67         run;
+NOTE: DATA SAM1.FULLKYC
+
+
+NOTE: There were 4 observations read from the data set WORK.FULLKYC.
+NOTE: The data set SAM1.FULLKYC has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+68
+69         data dhani_wallet;
+70         set sam1.dhaniwallet_yt SAM1.dhani_wallet;
+71         run;
+NOTE: DATA WORK.DHANI_WALLET
+
+
+NOTE: There were 4 observations read from the data set SAM1.DHANIWALLET_YT.
+NOTE: There were 2 observations read from the data set SAM1.DHANI_WALLET.
+NOTE: The data set WORK.DHANI_WALLET has 6 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+72
+73         proc sort data=dhani_wallet nodupkey;
+74         by mobile_number;
+75         run;
+NOTE: PROC SORT data=WORK.DHANI_WALLET
+
+NOTE: There were 6 observations read from the data set WORK.DHANI_WALLET.
+NOTE: 2 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DHANI_WALLET has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+76
+77         data sam1.dhani_wallet;
+78         set dhani_wallet;
+79         run;
+NOTE: DATA SAM1.DHANI_WALLET
+
+
+NOTE: There were 4 observations read from the data set WORK.DHANI_WALLET.
+NOTE: The data set SAM1.DHANI_WALLET has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+80
