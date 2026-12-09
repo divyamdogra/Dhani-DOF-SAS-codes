@@ -1,0 +1,16 @@
+{
+  "_captured_at": "2026-12-09T09:10:00Z",
+  "_captured_run_id": "r_c3386db05129431ab00d174609b3d422",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set SAM1.FULLKYC has 4 observations and 2 variables.",
+    "NOTE: The data set SAM1.DHANI_WALLET has 4 observations and 2 variables.",
+    "NOTE: 1 observations with duplicate key values were deleted.",
+    "NOTE: 2 observations with duplicate key values were deleted."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_kyc_dhani_wallet",
+  "source_file": "kycanddhaniwallet.sas",
+  "source_blob_sha": "d94382f9c4594ac71687a935e6f97a5324dfd06c",
+  "source_commit": "15adab9b1ce75b9f6ca072ce08871416a94b1799",
+  "notes": "Appends the daily KYC and wallet CSV imports to the running tables and de-duplicates on mobile_number. Paths redirected to the bundle directory; small stand-in CSVs and prior tables are created in autoexec.sas; script logic unchanged."
+}
